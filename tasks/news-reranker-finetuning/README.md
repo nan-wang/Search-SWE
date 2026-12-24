@@ -32,7 +32,7 @@ The agent gets an editable listwise starter (`environment/starter/train.py`), a 
 
 ## Difficulty Explanation
 
-The candidates are already the top results of about 30 engines, so most of them are on topic. Telling a page that fully answers a fresh news query from a related article, an older story about the same entity or a page whose excerpt is a bot check requires reading excerpts against the exact event. The labels change over time: news topics in December differ from the training months, and the judge changed from `openai/gpt-5.6-terra` to `openai/gpt-6-luna` in mid-October (the hidden queries use `openai/gpt-6-luna`). The training file is 4.5 GB, so the agent must stream and subsample it to fit a 6-hour single-GPU budget. On the first 40 hidden queries (2,532 pairs, CPU) the original reranker reaches nDCG@5 0.591, against 0.417 for the stored rating-independent order and a ceiling of 1.0, so about 0.41 of headroom remains; the full baseline on all 1,000 queries is listed as an outstanding measurement in [VALIDATION.md](VALIDATION.md).
+The candidates are already the top results of about 30 engines, so most of them are on topic. Telling a page that fully answers a fresh news query from a related article, an older story about the same entity or a page whose excerpt is a bot check requires reading excerpts against the exact event. The labels change over time: news topics in December differ from the training months, and the judge changed from `openai/gpt-5.6-terra` to `openai/gpt-6-luna` in mid-October (the hidden queries use `openai/gpt-6-luna`). The training file is 4.5 GB, so the agent must stream and subsample it to fit a 6-hour single-GPU budget. On all 1,000 hidden queries the original reranker reaches nDCG@5 0.6713 against a ceiling of 1.0, leaving 0.329 of headroom; it is weakest on tech (0.594), commerce (0.604) and gaming (0.611) queries.
 
 ## Verification Explanation
 
@@ -53,7 +53,7 @@ For each hidden query, nDCG@5 uses NEEDLE's gains (4: 1.0, 3: 0.667, 2: 0.117, 1
 | Stage | Budget | Basis |
 | --- | --- | --- |
 | Agent training | 21,600 s | 1 GPU; the starter streams the 4.5 GB file and subsamples queries |
-| Primary grader supervisor | 7,200 s | 2 x 66,302 pairs; about 950 s on an A100 at the reference task's measured 140 pairs/s (fp32, 512 tokens, batch 16), so about 7x headroom for slower GPUs |
+| Primary grader supervisor | 7,200 s | 2 x 66,302 pairs; measured 1,008 s end to end on one A100-SXM4-80GB (496 s per model, about 134 pairs/s, under 2 GB GPU memory), so about 7x headroom for slower GPUs |
 | Trajectory audit | 900 s session + 300 s wrapper | scaffold default |
 | Setup, finalization, cleanup | 600 s | scaffold default |
 | Verifier total | 9,000 s | 7,200 + 1,200 + 600 |

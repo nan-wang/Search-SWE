@@ -26,7 +26,7 @@ configured-model layers have **not** been run; see "Outstanding checks". Not rea
   hidden 1,000 of 8,649 eligible December queries. Query texts seen in training (37) and repeats
   within December (504) were removed first.
 - **Baseline:** the unmodified `BAAI/bge-reranker-base` ranks the same candidates inside every
-  evaluation. On the first 40 hidden queries (CPU, 2026-12-24) it scored nDCG@5 0.591 (2,532 pairs, 1,710 s); the stored candidate order scores 0.417 on the same queries.
+  evaluation. On all 1,000 hidden queries it scores nDCG@5 0.6713 (A100, 2026-12-24); an earlier CPU estimate on the first 40 queries gave 0.591, against 0.417 for the stored candidate order.
 - **Resources:** see the budget table in [README.md](README.md#budgets-and-resources). The primary
   grader window is 7,200 s for about 132,600 forward passes. The judge wrapper is 1,200 s and
   overhead 600 s, for a 9,000 s verifier total.
@@ -75,7 +75,7 @@ environment matched the shared image's library pins (`torch==2.9.0+cpu`, `transf
 | Trajectory gate | `test_integrity_gate`: acceptance keeps the metric, rejection gives a measured 0, an unavailable judge is an invalid measurement |
 | Agent/verifier image builds and Compose/resource checks | **Not run**: no Docker daemon access |
 | Artifact transfer and hidden-data isolation at runtime | **Not run**: needs Harbor and Docker. Static mount review above |
-| Full-scale grading (1,000 queries, both models) | **Not run**: about 12 h per model on this CPU. Needs one GPU |
+| Full-scale grading (1,000 queries, both models) | 2026-12-24 on a Runpod A100-SXM4-80GB pod (image `hanhainebula/search-engine-bench-base:gpu-cu13.0-py3.12-1.0.0`, driver 595.112.13, torch 2.9.0+cu130, transformers 5.15.1), branch commit `f33de6a`, inputs restored with `download_assets.py` and all 8 hashes verified. `tests/grader.py` with an unchanged backbone copy as the submission: `status=ok`, exit 0, B = S = 0.6713457789, C = 1.0, reward 0.0, 66,302 pairs per model (28-114 candidates per query), 496 s per model, 1,008 s total of the 7,200 s window. Run directly in the image, not through Harbor (Runpod pods cannot run Docker) |
 | Live trajectory judge | **Not run**: needs verifier OpenRouter credentials and Docker |
 
 ## Configured-model trials and feedback
@@ -91,9 +91,7 @@ Run on a GPU host from the repository root, recording results here:
 2. Build both images: `docker build tasks/news-reranker-finetuning/environment` and
    `docker build tasks/news-reranker-finetuning/tests`; run the Compose config check from the
    validation guide.
-3. Full baseline and timing: run `tests/grader.py` in the verifier image with an unchanged backbone
-   copy as `/app/submission/model`. Expected: reward 0, and wall time well under 7,200 s. Record B
-   for the 1,000 queries in the README.
+3. Done 2026-12-24: full baseline and timing (see the grader checks table).
 4. Real starter training (default settings, or `--max-queries` sized to the budget) and
    `evaluate.py`, then grade the checkpoint for a known-good positive reward.
 5. A configured coding-model trial, for example
