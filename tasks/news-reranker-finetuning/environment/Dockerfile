@@ -1,0 +1,7 @@
+FROM docker.io/hanhainebula/search-engine-bench-base:gpu-cu13.0-py3.12-1.0.0
+
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+
+RUN mkdir -p /app /task/data /task/models /task/docs /logs
+COPY starter/ /app/starter/
+RUN chmod +x /app/starter/train.sh

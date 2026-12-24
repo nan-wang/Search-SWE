@@ -1,0 +1,57 @@
+schema_version = "1.4"
+
+artifacts = [
+    "/app/submission",
+    "/logs/agent/trajectory.json",
+]
+
+[task]
+name = "search-engine-bench/news-reranker-finetuning"
+version = "1.0.0"
+description = "Fine-tune a fixed BGE reranker so it orders pooled multi-engine web results for fresh news queries better."
+authors = [{ name = "Nan Wang" }]
+keywords = ["information-retrieval", "web-search", "news", "reranking", "fine-tuning", "gpu"]
+
+[metadata]
+objective = "Improve fixed-backbone reranker weights on fixed pooled News candidate lists."
+dataset = "NEEDLE News (keenable-ai/needle-results c68c24ac202a49173e0e25225738e5eb95a266c6)"
+backbone = "BAAI/bge-reranker-base"
+primary_metric = "nDCG@5 improvement normalized by the candidate pool's remaining headroom"
+train_query_count = 49328
+train_candidate_count = 2561331
+train_date_range = "2026-08-12..2026-11-30"
+public_validation_query_count = 0
+hidden_query_count = 1000
+hidden_candidate_count = 66302
+hidden_date_range = "2026-12-01..2026-12-21"
+max_length = 512
+batch_size = 16
+query_policy = "supplied training data only; time-split hidden December queries with no repeated query text"
+
+[agent]
+timeout_sec = 21600
+user = "root"
+network_mode = "no-network"
+
+[verifier]
+# Primary grader + judge wrapper (session + 300 s) + 600 s setup/cleanup.
+# 7200 + 1200 + 600 = 9000 seconds.
+timeout_sec = 9000
+user = "root"
+environment_mode = "separate"
+network_mode = "allowlist"
+allowed_hosts = ["openrouter.ai"]
+
+[verifier.env]
+OPENAI_BASE_URL = "${VERIFIER_OPENAI_BASE_URL:-}"
+OPENAI_API_KEY = "${VERIFIER_OPENAI_API_KEY:-}"
+
+[environment]
+build_timeout_sec = 1800.0
+workdir = "/app"
+os = "linux"
+network_mode = "no-network"
+cpus = 8
+memory_mb = 32768
+storage_mb = 102400
+gpus = 1

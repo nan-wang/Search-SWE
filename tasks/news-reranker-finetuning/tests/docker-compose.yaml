@@ -1,0 +1,28 @@
+services:
+  main:
+    cpus: 8
+    mem_limit: "32768m"
+    memswap_limit: "32768m"
+    deploy:
+      resources:
+        limits:
+          cpus: "8"
+          memory: "32768m"
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - type: bind
+        source: ../data/verifier/test.jsonl
+        target: /task/verifier/test.jsonl
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../models/bge-reranker-base
+        target: /task/models/bge-reranker-base
+        read_only: true
+        bind:
+          create_host_path: false
