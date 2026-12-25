@@ -62,6 +62,8 @@ The verifier holds the 133 MB test file plus two 1.1 GB models; 32 GiB RAM is am
 
 ### Validation
 
+On one A100-SXM4-80GB, the unmodified starter trained for 7,000 steps (94 minutes) reaches nDCG@5 0.7617 on the hidden queries, a reward of 0.275; see [VALIDATION.md](VALIDATION.md).
+
 Task-local tests (`tests/test_grader.py`, `tests/test_starter.py`, `tests/test_integrity_gate.py`) build a tiny real XLM-R tokenizer and model, so they run offline in about a minute without the 1.1 GB backbone. They cover an unchanged copy (reward 0), valid changed weights, every `submission_failed` case above, infrastructure errors, the metric, tie handling, formatting, the starter's group construction and holdout, and a starter-trained checkpoint passing the grader. Checks that need a GPU, Docker or a configured model are listed in [VALIDATION.md](VALIDATION.md).
 
 ## Running the Task

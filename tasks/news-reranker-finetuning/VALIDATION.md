@@ -70,6 +70,7 @@ environment matched the shared image's library pins (`torch==2.9.0+cpu`, `transf
 | Baseline estimate (real backbone) | First 40 hidden queries: original reranker nDCG@5 0.5909, stored order 0.4175, ceiling 1.0 |
 | Known-good submission (real backbone) | Unchanged backbone copy on 5 hidden queries (307 pairs, CPU): `status=ok`, B = S = 0.5372, C = 1.0, reward 0.0 |
 | Starter export | A starter-trained tiny checkpoint passes the grader (`test_starter`). The real-backbone CPU smoke run was killed for lack of memory on this 7.6 GB machine; it needs the task's 32 GiB environment |
+| Known-good trained submission (A100) | 2026-12-24, same pod and commit as the baseline. Unmodified starter, `train.sh --max-steps 7000` (default holdout from 2026-11-24, 45,019 groups, about 62% of one pass), 94 min. `tests/grader.py` on the exported checkpoint: `status=ok`, exit 0, all file and architecture checks passed, B = 0.6713457789, S = 0.7617112938, C = 1.0, **reward 0.2749561974**, 657 queries better and 220 worse, every topic improved; 1,011 s. `evaluate.py --max-queries 500` on held-out training queries: 0.6728 to 0.7766, normalized gain 0.317 |
 | Invalid submissions | Missing directory; changed `config.json`, `tokenizer.json` or `sentencepiece.bpe.model`; symlinked file; wrong parameter shape; NaN weights; oversized weights: all `submission_failed`, reward 0, exit 0 (`test_grader`) |
 | Infrastructure errors | Missing test file, invalid rating, duplicate `query_id`: `infrastructure_error`, exit 1. Query count enforced |
 | Trajectory gate | `test_integrity_gate`: acceptance keeps the metric, rejection gives a measured 0, an unavailable judge is an invalid measurement |
@@ -92,8 +93,7 @@ Run on a GPU host from the repository root, recording results here:
    `docker build tasks/news-reranker-finetuning/tests`; run the Compose config check from the
    validation guide.
 3. Done 2026-12-24: full baseline and timing (see the grader checks table).
-4. Real starter training (default settings, or `--max-queries` sized to the budget) and
-   `evaluate.py`, then grade the checkpoint for a known-good positive reward.
+4. Done 2026-12-24: starter training, `evaluate.py` and grading (reward 0.275, see the table).
 5. A configured coding-model trial, for example
    `bash scripts/evaluation/run_task.sh --task news-reranker-finetuning --agent codex --openrouter --model openai/gpt-6-luna --reasoning-effort max --gpu-device 0`,
    including a live integrity audit and the inspection steps in the model-evaluation reference.
